@@ -1,0 +1,24 @@
+services:
+  smtp:
+    build: ./infra/smtp
+    restart: unless-stopped
+    networks: [barriodigital]
+    environment:
+      SMTP_RECIPIENT: ${SMTP_RECIPIENT:-vecino@barriodigital.test}
+    volumes:
+      - smtp_mail:/mail
+    healthcheck:
+      test: ["CMD", "python", "-c", "import smtplib; smtplib.SMTP('127.0.0.1', 2525, timeout=2).quit()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  notify:
+    environment:
+      DEMO_FAILURE_ENABLED: "false"
+      SPRING_MAIL_HOST: smtp
+      SPRING_MAIL_PORT: "2525"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT: "3000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT: "3000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_WRITETIMEOUT: "3000"
+volumes:
+  smtp_mail:
